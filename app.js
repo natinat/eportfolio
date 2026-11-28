@@ -9,9 +9,22 @@ const LOCAL_TRAVEL_AI_VIDEO = "videos/ai-impact-on-the-online-travel-industry.mp
 const LOCAL_TRAVEL_AI_PREVIEW_IMAGE = "images/AI transforming global travel industry.png";
 const AGENT_COMMUNICATION_TITLE = "Collaborative Discussion 2: Multiagent Communication";
 const AGENT_DIALOGUES_REFERENCE_DOI = "https://doi.org/10.1007/3540608052_77";
+const AGENT_DIALOGUES_WOOLDRIDGE_REFERENCE = "<p>Wooldridge, M. (2009) <em>An introduction to multiagent systems</em>. 2nd edn. John Wiley &amp; Sons. (Accessed: 26 October 2026)</p>";
 const AGENT_DIALOGUES_REFERENCES = `<h3>References</h3>
 
 <p>Mayfield, J., Labrou, Y. and Finin, T. (1996) ‘Evaluation of KQML as an agent communication language’, in M. Wooldridge, J.P. Müller and M. Tambe (eds.) <em>Intelligent agents II: Agent theories, architectures, and languages</em>. Springer, pp. 347–360. Available at: <strong><a href="${AGENT_DIALOGUES_REFERENCE_DOI}" target="_blank" rel="noreferrer">${AGENT_DIALOGUES_REFERENCE_DOI}</a></strong>.</p>`;
+const AGENT_DIALOGUES_COMPARISON_SECTION = {
+  id: "603ecff1-3b2b-4cd5-bfa3-37b6b76e8158",
+  type: "html",
+  title: "KQML versus FIPA-ACL",
+  body: `<p>FIPA-ACL was developed as part of a broader effort to standardise agent communication and address interoperability challenges associated with earlier ACLs, including KQML. Two important developments were more explicitly standardised communicative acts and interaction protocols. The first involved communicative acts whose formal semantics were defined in terms of agents' mental states, including beliefs, intentions and uncertainty (Wooldridge, 2009). Compared with the KQML message exchange written above, instead of using the performative ‘tell’ to communicate agreement through the message content, FIPA-ACL provides the more specific performative ‘agree’, which explicitly communicates an intention to perform a requested action. In contrast, KQML's ‘tell’ communicates an assertion, requiring additional interpretation of the message’s content to determine whether the sender is agreeing to or refusing a request.</p>
+
+<p>The second development was the standardisation of interaction protocols within the broader FIPA specifications. These define rules governing agent interactions, including message sequencing, permitted responses, conditions for actions, and interaction completion or failure. These protocols improved consistency and interoperability by providing reusable conventions rather than requiring developers to define each interaction independently (Wooldridge, 2009).</p>
+
+<p>While offering improvements in interoperability, FIPA-ACL and the broader FIPA specifications did not resolve all the challenges. First, there is still no guarantee that agents will interpret message content consistently or follow interaction protocols. Second, an agent cannot directly verify another agent's internal mental states, making compliance with mental-state-based semantics difficult to establish. Third, explicitly communicating an intention does not guarantee that the intended action will be completed (Wooldridge, 2009). For example, Agent A may send ‘agree’ but never complete the requested task.</p>
+
+<p>In my view, while FIPA-ACL represented further progress in standardising agent communication, several of the challenges identified in earlier ACLs remained unresolved.</p>`
+};
 const R_PRACTICE_ARTIFACT_ID = "2fa9f96e-aac3-48c8-8d8c-9a9b067f4062";
 const COVID_VISUALISATION_ARTIFACT_ID = "c5162e78-d790-43ec-ab96-bd8c32ca5698";
 const HEALTH_STATISTICS_ARTIFACT_ID = "f8a420a6-4a0f-4a66-a1f2-25e4b85d4f91";
@@ -1055,7 +1068,7 @@ print(predictedCO2)</code></pre>
           id: "689e6cf1-04f4-42a1-aa29-be252bab9619",
           type: "html",
           title: "",
-          body: `<p>In this exercise I have written one request and response message exchange using the KQML (knowledge query and manipulation language) and the KIF (knowledge interchange format) language. KQML provides the message formatting and handling protocols. This means it defines how the message should be structured and processed. KIF provides rules around syntax and context (Finin et al., 1994).</p>
+          body: `<p>In this exercise I have written one request and response message exchange using the KQML (knowledge query and manipulation language) and the KIF (knowledge interchange format) language. KQML provides the message formatting and handling protocols. This means it defines how the message should be structured and processed. KIF provides rules around syntax and context (Mayfield, Labrou and Finin, 1996).</p>
 
 <p>In this multi-agent system, Alice is an agent responsible for handling hotel search requests submitted by users through a hotel booking website. Users specify their desired destination and travel dates. Alice then sends a request to Bob to retrieve available hotels and their associated information.</p>
 
@@ -1120,6 +1133,7 @@ print(predictedCO2)</code></pre>
     )
 )`
         },
+        AGENT_DIALOGUES_COMPARISON_SECTION,
         {
           id: "e489dd92-c70d-47d9-8154-41e6cb8c8f31",
           type: "html",
@@ -1132,7 +1146,9 @@ print(predictedCO2)</code></pre>
 
 <p>This highlights one of the biggest challenges of semantic interoperability in multi-agent communication. Although KQML and KIF provide a good foundation for structured communication and knowledge exchange, they do not guarantee agreement on domain-specific meanings. Achieving semantic interoperability also depends on sufficiently precise shared ontologies and their consistent implementation.</p>
 
-${AGENT_DIALOGUES_REFERENCES}`
+${AGENT_DIALOGUES_REFERENCES}
+
+${AGENT_DIALOGUES_WOOLDRIDGE_REFERENCE}`
         }
       ]
     },
@@ -2631,11 +2647,32 @@ function loadState() {
       agentCommunication.title = AGENT_COMMUNICATION_TITLE;
     }
 
-    const agentDialoguesLearnings = nextState.academicItems
-      .find((item) => item.slug === "creating-agent-dialogues")?.sections
-      .find((section) => section.id === "e489dd92-c70d-47d9-8154-41e6cb8c8f31");
-    if (agentDialoguesLearnings?.type === "html" && !agentDialoguesLearnings.body.includes(AGENT_DIALOGUES_REFERENCE_DOI)) {
-      agentDialoguesLearnings.body += `\n\n${AGENT_DIALOGUES_REFERENCES}`;
+    const agentDialoguesSections = nextState.academicItems
+      .find((item) => item.slug === "creating-agent-dialogues")?.sections;
+    const agentDialoguesIntroduction = agentDialoguesSections?.find(
+      (section) => section.id === "689e6cf1-04f4-42a1-aa29-be252bab9619"
+    );
+    if (agentDialoguesIntroduction) {
+      agentDialoguesIntroduction.body = agentDialoguesIntroduction.body.replace(
+        "(Finin et al., 1994)",
+        "(Mayfield, Labrou and Finin, 1996)"
+      );
+    }
+    const learningsIndex = agentDialoguesSections?.findIndex(
+      (section) => section.id === "e489dd92-c70d-47d9-8154-41e6cb8c8f31"
+    );
+    const agentDialoguesLearnings = agentDialoguesSections?.[learningsIndex];
+    if (agentDialoguesLearnings?.type === "html") {
+      if (!agentDialoguesLearnings.body.includes(AGENT_DIALOGUES_REFERENCE_DOI)) {
+        agentDialoguesLearnings.body += `\n\n${AGENT_DIALOGUES_REFERENCES}`;
+      }
+      if (!agentDialoguesLearnings.body.includes("Wooldridge, M. (2009)")) {
+        agentDialoguesLearnings.body += `\n\n${AGENT_DIALOGUES_WOOLDRIDGE_REFERENCE}`;
+      }
+    }
+    if (agentDialoguesSections && !agentDialoguesSections.some((section) => section.id === AGENT_DIALOGUES_COMPARISON_SECTION.id)) {
+      const comparisonIndex = learningsIndex >= 0 ? learningsIndex : agentDialoguesSections.length;
+      agentDialoguesSections.splice(comparisonIndex, 0, normalizeSection(AGENT_DIALOGUES_COMPARISON_SECTION));
     }
 
     nextState.academicItems = assignAcademicSortOrder(nextState.academicItems);
